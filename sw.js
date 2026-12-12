@@ -1,0 +1,83 @@
+// Офлайн-кэш игры. При обновлении игры увеличь номер версии.
+const CACHE='puzzle-v1';
+const FILES=[
+ "./",
+ "index.html",
+ "manifest.webmanifest",
+ "icons/icon-192.png",
+ "icons/icon-512.png",
+ "icons/maskable-512.png",
+ "img/p1.jpg",
+ "img/p2.jpg",
+ "img/p3.jpg",
+ "img/p4.jpg",
+ "img/p5.jpg",
+ "img/p6.jpg",
+ "img/p7.jpg",
+ "img/p8.jpg",
+ "img/p9.jpg",
+ "img/p10.jpg",
+ "img/p11.jpg",
+ "img/p12.jpg",
+ "img/p13.jpg",
+ "img/p14.jpg",
+ "img/p15.jpg",
+ "img/p16.jpg",
+ "img/p17.jpg",
+ "img/p18.jpg",
+ "img/p19.jpg",
+ "img/p20.jpg",
+ "img/p21.jpg",
+ "img/p22.jpg",
+ "img/p23.jpg",
+ "img/p24.jpg",
+ "img/p25.jpg",
+ "img/p26.jpg",
+ "img/p27.jpg",
+ "img/p28.jpg",
+ "img/p29.jpg",
+ "img/p30.jpg",
+ "img/p31.jpg",
+ "img/p32.jpg",
+ "img/p33.jpg",
+ "img/p34.jpg",
+ "img/p35.jpg",
+ "img/p36.jpg",
+ "img/p37.jpg",
+ "img/p38.jpg",
+ "img/p39.jpg",
+ "img/p40.jpg",
+ "img/p41.jpg",
+ "img/p42.jpg",
+ "img/p43.jpg",
+ "img/p44.jpg",
+ "img/p45.jpg",
+ "img/p46.jpg",
+ "img/p47.jpg",
+ "img/p48.jpg",
+ "img/p49.jpg",
+ "img/p50.jpg",
+ "img/p51.jpg",
+ "img/p52.jpg",
+ "img/p53.jpg",
+ "img/p54.jpg",
+ "img/p55.jpg",
+ "img/p56.jpg",
+ "img/p57.jpg",
+ "img/p58.jpg",
+ "img/p59.jpg",
+ "img/p60.jpg"
+];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET') return;
+  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{
+    if(res.ok && new URL(e.request.url).origin===location.origin){ const cp=res.clone(); caches.open(CACHE).then(c=>c.put(e.request,cp)); }
+    return res;
+  }).catch(()=>caches.match('index.html'))));
+});
